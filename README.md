@@ -31,6 +31,23 @@ An end-to-end containerized stock market analytics platform.
 4. Run docker compose up -d --wait.
 5. Verify using docker compose ps.
 
+## React Frontend Dashboard
+
+A responsive stock market analytics dashboard
+built using React, Vite and Recharts.
+
+### Features
+
+- Market overview and stock watchlist
+- Interactive stock selection
+- Historical stock price charts
+- Moving averages and technical indicators
+- Market performance visualization
+- Automatic data refresh every 30 seconds
+- Nginx API forwarding
+- Multi-stage Docker build
+- Responsive dark-mode interface
+
 ## Disclaimer
 
 This project is for educational purposes.

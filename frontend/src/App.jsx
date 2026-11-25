@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import useWebSocket from "./useWebSocket";
 
 import {
   LineChart,
@@ -114,6 +115,47 @@ function App() {
 
   const [lastUpdated, setLastUpdated] = useState(null);
 
+  const connectionStatus = useWebSocket(
+  updatedStock => {
+
+    setLatest(previous => {
+
+      const exists = previous.some(
+        stock =>
+          stock.symbol === updatedStock.symbol
+      );
+
+      if (!exists) {
+
+        return [...previous, updatedStock];
+      }
+
+      return previous.map(stock => {
+
+        if (
+          stock.symbol !== updatedStock.symbol
+        ) {
+          return stock;
+        }
+
+        if (
+          new Date(stock.recorded_at) >
+          new Date(updatedStock.recorded_at)
+        ) {
+          return stock;
+        }
+
+        return {
+          ...stock,
+          ...updatedStock
+        };
+      });
+    });
+
+    setLastUpdated(new Date());
+  }
+);
+
 
   // Load market overview
   useEffect(() => {
@@ -140,7 +182,32 @@ function App() {
         if (controller.signal.aborted) return;
 
         setStocks(stockData);
-        setLatest(priceData);
+        setLatest(previous => {
+
+            const merged = new Map(
+              previous.map(stock => [
+                stock.symbol,
+                stock
+              ])
+            );
+
+            priceData.forEach(stock => {
+
+              const existing = merged.get(stock.symbol);
+
+              if (
+                !existing ||
+                new Date(stock.recorded_at) >=
+                new Date(existing.recorded_at)
+              ) {
+
+                merged.set(stock.symbol, stock);
+              }
+            });
+
+            return Array.from(merged.values());
+          });
+          
         setMarket(marketData);
 
         setLastUpdated(new Date());
@@ -250,6 +317,10 @@ function App() {
 
   const summary = analytics?.summary;
 
+  const selectedLivePrice = latest.find(
+    stock => stock.symbol === symbol
+);
+
   const technical = analytics?.latest_indicators;
 
   const chartData = indicators.map(item => ({
@@ -274,6 +345,24 @@ function App() {
         <div className="header-status">
           <span className="status-badge">
             Simulated Market Data
+          </span>
+
+          <span className="status-badge">
+            Simulated Market Data
+          </span>
+
+          <span
+            className={`connection-status ${connectionStatus}`}
+          >
+            <span className="connection-dot" />
+
+            {
+              connectionStatus === "connected"
+                ? "Live Connection"
+                : connectionStatus === "connecting"
+                  ? "Connecting..."
+                  : "Disconnected"
+            }
           </span>
 
           <small>
@@ -386,7 +475,10 @@ function App() {
             </h2>
 
             <div className="large-price">
-              {formatPrice(summary?.latest_price)}
+              {
+                formatPrice(
+                  selectedLivePrice?.price || summary?.latest_price)
+              }
             </div>
 
             <span className={
@@ -671,7 +763,9 @@ function App() {
 
       <footer>
         StockPulse | Simulated market analytics |
-        Refreshes every 30 seconds
+        WebSocket price updates |
+        Analytics refresh every 30 seconds
+
       </footer>
 
     </div>

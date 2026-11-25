@@ -7,8 +7,18 @@ from sqlalchemy import text
 
 from app.database import engine
 from app.cache import redis_client
-from app.routes.stocks import router as stocks_router
 
+from app.routes.stocks import (
+    router as stocks_router
+)
+
+from app.routes.analytics import (
+    router as analytics_router
+)
+
+from app.routes.websocket import (
+    router as websocket_router
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -18,20 +28,24 @@ logging.basicConfig(
 
 app = FastAPI(
     title="StockPulse API",
-    description="Stock Market Analytics Platform - Simulated Data",
-    version="0.1.0"
+    description=(
+        "Stock Market Analytics Platform "
+        "- Simulated Data"
+    ),
+    version="0.2.0"
 )
 
 
 app.include_router(stocks_router)
-
+app.include_router(analytics_router)
+app.include_router(websocket_router)
 
 @app.get("/")
 def root():
 
     return {
         "application": "StockPulse",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "status": "running",
         "data_mode": "mock"
     }
@@ -45,7 +59,9 @@ def health_check():
 
     try:
         with engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
+            connection.execute(
+                text("SELECT 1")
+            )
 
     except Exception:
         database_status = "unhealthy"

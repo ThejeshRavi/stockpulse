@@ -28,6 +28,7 @@ services:
       retries: 5
       start_period: 10s
 
+
   redis:
     image: redis:7-alpine
     container_name: stockpulse-redis
@@ -46,6 +47,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
 
   worker:
     build:
@@ -68,6 +70,7 @@ services:
     networks:
       - stockpulse-network
 
+
   backend:
     build:
       context: ./backend
@@ -80,8 +83,8 @@ services:
     env_file:
       - .env
 
-    ports:
-      - "127.0.0.1:8000:8000"
+    expose:
+      - "8000"
 
     depends_on:
       db:
@@ -102,19 +105,19 @@ services:
       timeout: 10s
       retries: 5
       start_period: 15s
+
+
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
 
     image: stockpulse-frontend:0.1.0
-
     container_name: stockpulse-frontend
-
     restart: unless-stopped
 
-    ports:
-      - "127.0.0.1:3000:80"
+    expose:
+      - "80"
 
     depends_on:
       backend:
@@ -135,9 +138,44 @@ services:
       timeout: 5s
       retries: 5
 
+
+  gateway:
+    image: nginx:alpine
+    container_name: stockpulse-gateway
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+
+    networks:
+      - stockpulse-network
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/gateway-health
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+
 volumes:
   postgres_data:
   redis_data:
+
 
 networks:
   stockpulse-network:

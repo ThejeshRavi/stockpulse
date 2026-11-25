@@ -344,11 +344,7 @@ function App() {
 
         <div className="header-status">
           <span className="status-badge">
-            Simulated Market Data
-          </span>
-
-          <span className="status-badge">
-            Simulated Market Data
+            {latest[0]?.source === "yfinance" ? "Yahoo Finance Market Data" : latest[0]?.source === "mock" ? "Simulated Market Data" : "Waiting for Market Data"}
           </span>
 
           <span
@@ -762,7 +758,7 @@ function App() {
 
 
       <footer>
-        StockPulse | Simulated market analytics |
+        StockPulse | {latest[0]?.source === "yfinance" ? "Yahoo Finance analytics" : latest[0]?.source === "mock" ? "Simulated market analytics" : "Market analytics"} |
         WebSocket price updates |
         Analytics refresh every 30 seconds
 

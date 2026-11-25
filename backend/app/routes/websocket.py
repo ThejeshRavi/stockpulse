@@ -55,6 +55,11 @@ async def stock_websocket(websocket: WebSocket):
             except (ValueError, TypeError):
                 continue
 
+            if payload.get("source") != os.getenv(
+                "DATA_MODE", "mock"
+            ).lower():
+                continue
+
             await websocket.send_json({
                 "type": "stock_update",
                 "data": payload

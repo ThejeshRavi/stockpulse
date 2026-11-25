@@ -1,3 +1,5 @@
+import os
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -23,6 +25,9 @@ from app.cache import (
     get_cached_price,
     cache_price
 )
+
+
+DATA_MODE = os.getenv("DATA_MODE", "mock").lower()
 
 
 router = APIRouter(
@@ -55,7 +60,7 @@ def retrieve_latest_price(symbol, db):
         try:
             result = StockPriceResponse.model_validate(cached)
 
-            if result.symbol == symbol:
+            if result.symbol == symbol and result.source == DATA_MODE:
                 return result
 
         except ValidationError:
@@ -64,7 +69,10 @@ def retrieve_latest_price(symbol, db):
     # Cache miss: query PostgreSQL
     statement = (
         select(StockPrice)
-        .where(StockPrice.symbol == symbol)
+        .where(
+            StockPrice.symbol == symbol,
+            StockPrice.source == DATA_MODE
+        )
         .order_by(
             StockPrice.recorded_at.desc(),
             StockPrice.id.desc()
@@ -179,7 +187,10 @@ def get_stock_history(
 
     statement = (
         select(StockPrice)
-        .where(StockPrice.symbol == symbol)
+        .where(
+            StockPrice.symbol == symbol,
+            StockPrice.source == DATA_MODE
+        )
         .order_by(
             StockPrice.recorded_at.desc(),
             StockPrice.id.desc()

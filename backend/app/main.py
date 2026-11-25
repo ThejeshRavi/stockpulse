@@ -1,3 +1,4 @@
+import os
 import logging
 
 from fastapi import FastAPI
@@ -47,7 +48,7 @@ def root():
         "application": "StockPulse",
         "version": "0.2.0",
         "status": "running",
-        "data_mode": "mock"
+        "data_mode": os.getenv("DATA_MODE", "mock").lower()
     }
 
 

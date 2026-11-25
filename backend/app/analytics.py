@@ -203,8 +203,10 @@ def calculate_analytics(records):
             "average_volume": safe_number(
                 df["volume"].mean()
             ),
-            "total_volume": int(
-                df["volume"].sum()
+            "total_volume": (
+                int(df["volume"].sum())
+                if df["volume"].notna().any()
+                else None
             )
         },
 

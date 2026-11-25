@@ -1,12 +1,14 @@
 import os
 import json
-import logging
 
 import redis
 
 
-logger = logging.getLogger(__name__)
+DATA_MODE = os.getenv("DATA_MODE", "mock").lower()
 
+FETCH_INTERVAL = int(
+    os.getenv("FETCH_INTERVAL", "60")
+)
 
 redis_client = redis.Redis(
     host=os.getenv("REDIS_HOST", "redis"),
@@ -16,49 +18,39 @@ redis_client = redis.Redis(
     socket_timeout=2
 )
 
-
-CACHE_TTL = max(
-    int(os.getenv("FETCH_INTERVAL", "60")) * 3,
-    60
+CACHE_TTL = (
+    259200
+    if DATA_MODE == "yfinance"
+    else max(FETCH_INTERVAL * 3, 60)
 )
 
 
 def get_cached_price(symbol):
 
     try:
-        key = f"stock:{symbol}:latest"
+        key = f"stock:{DATA_MODE}:{symbol}:latest"
 
-        data = redis_client.get(key)
+        cached = redis_client.get(key)
 
-        if data:
-            return json.loads(data)
+        if cached:
+            return json.loads(cached)
 
         return None
 
     except (redis.RedisError, ValueError):
-
-        logger.warning(
-            "Redis cache read failed for %s",
-            symbol
-        )
-
         return None
 
 
-def cache_price(symbol, data):
+def cache_price(symbol, stock_data):
 
     try:
-        key = f"stock:{symbol}:latest"
+        key = f"stock:{DATA_MODE}:{symbol}:latest"
 
         redis_client.set(
             key,
-            json.dumps(data),
+            json.dumps(stock_data),
             ex=CACHE_TTL
         )
 
     except redis.RedisError:
-
-        logger.warning(
-            "Redis cache write failed for %s",
-            symbol
-        )
+        pass

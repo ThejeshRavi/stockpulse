@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN useradd --create-home appuser
 
 COPY --chown=appuser:appuser ingestion.py .
+COPY --chown=appuser:appuser yahoo_provider.py .
 
 USER appuser
 

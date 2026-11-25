@@ -1,3 +1,4 @@
+import os
 from fastapi import (
     APIRouter,
     Depends,
@@ -25,7 +26,7 @@ def fetch_records(symbol, db, limit):
         select(StockPrice)
         .where(
             StockPrice.symbol == symbol,
-            StockPrice.source == "mock"
+            StockPrice.source == os.getenv("DATA_MODE", "mock").lower()
         )
         .order_by(
             StockPrice.recorded_at.desc(),
@@ -70,7 +71,7 @@ def get_symbol_analytics(symbol, db, limit):
     return {
         "symbol": symbol,
         "company_name": stock.company_name,
-        "source": "mock",
+        "source": os.getenv("DATA_MODE", "mock").lower(),
         **result
     }
 
@@ -133,7 +134,7 @@ def get_market_summary(
     ]
 
     return {
-        "source": "mock",
+        "source": os.getenv("DATA_MODE", "mock").lower(),
         "total_stocks": len(results),
         "gainers": len(gainers),
         "losers": len(losers),

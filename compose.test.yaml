@@ -1,0 +1,26 @@
+services:
+
+  tests:
+
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.test
+
+    image: stockpulse-tests:0.1.0
+
+    env_file:
+      - .env
+
+    depends_on:
+
+      db:
+        condition: service_healthy
+
+      redis:
+        condition: service_healthy
+
+    networks:
+      - stockpulse-network
+
+    profiles:
+      - testing

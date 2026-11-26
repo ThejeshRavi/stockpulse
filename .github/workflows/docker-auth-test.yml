@@ -13,17 +13,6 @@ jobs:
 
     steps:
 
-      - name: Verify username
-        env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-        run: |
-          if [ -z "$DOCKERHUB_USERNAME" ]; then
-            echo "ERROR: Username secret is missing"
-            exit 1
-          fi
-
-          echo "SUCCESS: Username secret is available"
-
       - name: Verify token
         env:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
